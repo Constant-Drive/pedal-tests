@@ -59,6 +59,27 @@
   .zoneBandPressed  { position:absolute; left:0; right:0; }
   .zoneBandBite     { position:absolute; left:0; right:0; }
   .zoneBandReleased { position:absolute; left:0; right:0; }
+  /* ---- Συμπλέκτης ως πεντάλ σε προφίλ ---- */
+  .clutchPedalView { display:none; position:absolute; inset:0; touch-action:none; }
+  .clutchPedalView svg { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .clutchPedalZone { position:absolute; left:0; right:0; top:0; text-align:center; font-size:15px; font-weight:800;
+    letter-spacing:.3px; white-space:nowrap; pointer-events:none; }
+  .barsArea.pedalMode .clutchPedalView { display:block; }
+  .barsArea.pedalMode .clutchTrackWrap .track, .barsArea.pedalMode .clutchArrow { display:none; }
+  .barsArea.pedalMode .pedalCol { flex:1 1 0; }
+  .barsArea.pedalMode .pedalCol.clutchCol { flex:2.4 1 0; max-width:420px; }
+  .barsArea.pedalMode.cols4 .pedalCol:not(.clutchCol) .pedalValue { font-size:20px; line-height:30px; }
+  #studentScreen .barsArea.pedalMode.cols4 .pedalValue { font-size:24px; line-height:44px; }
+  .cpBadge circle { fill:rgba(13,18,22,.9); stroke:#55606c; }
+  .cpBadge text { fill:#aab5c0; font-size:10px; font-weight:800; text-anchor:middle; }
+  .cpBadge.active circle { fill:#22d3ee; stroke:#22d3ee; } .cpBadge.active text { fill:#06262c; }
+  .cpBadge .cpPulse { transform-box:fill-box; transform-origin:center; }
+  .cpBadge.pulse .cpPulse { animation:cpPulse .5s ease; }
+  @keyframes cpPulse { 40% { transform:scale(1.6); } }
+  .clutchViewRow { display:flex; gap:8px; padding:6px 14px; }
+  .clutchViewBtn { flex:1; height:38px; border-radius:10px; border:1px solid var(--line);
+    background:var(--panel); color:var(--muted); font-size:13px; font-weight:700; }
+  .clutchViewBtn.active { background:#22324a; border-color:#5b9bd9; color:#a9d6ff; }
   .clutchVividLayer { position:absolute; inset:0; pointer-events:none; transition:clip-path .05s linear; }
   .clutchMarkersLayer { position:absolute; inset:0; pointer-events:none; }
   .zoneMarker { position:absolute; left:0; right:0; height:2px; background:rgba(255,255,255,.45); }
@@ -286,6 +307,11 @@ window.FIREBASE_CONFIG = {
     </div>
     <div class="settingsCard" style="--accent:var(--clutch);">
       <div class="settingsCardTitle">Συμπλέκτης</div>
+    <div class="gearWrapLabel">ΜΟΡΦΗ</div>
+    <div class="clutchViewRow">
+      <button class="clutchViewBtn" data-view="pedal" onpointerdown="setClutchView('pedal')">Πεντάλ</button>
+      <button class="clutchViewBtn" data-view="bar" onpointerdown="setClutchView('bar')">Μπάρα</button>
+    </div>
     <div class="gearWrapLabel">ΖΩΝΗ ΗΜΙΣΥΜΠΛΕΞΗΣ</div>
     <div class="clutchZoneRow">
       <span class="czLabel">Από</span>
@@ -503,7 +529,7 @@ window.FIREBASE_CONFIG = {
     </div>
   </div>
   <div class="barsArea">
-    <div class="pedalCol" id="tClutchCol">
+    <div class="pedalCol clutchCol" id="tClutchCol">
       <div class="pedalLabel clutch">ΣΥΜΠΛΕΚΤΗΣ</div>
       <div class="pedalValue" id="tClutchVal">100%</div>
       <div class="clutchTrackWrap">
@@ -513,6 +539,7 @@ window.FIREBASE_CONFIG = {
           <div class="clutchMarkersLayer" id="tClutchMarkers"></div>
         </div>
         <div class="clutchArrow" id="tClutchArrow" style="bottom:100%"></div>
+        <div class="clutchPedalView" id="tClutchPedal"><svg></svg><div class="clutchPedalZone"></div></div>
       </div>
       <div class="clutchPosBtnRow" id="tClutchPosBtnRow">
         <button class="clutchPosBtn" onpointerdown="selectClutchPosition(1)">1</button>
@@ -552,7 +579,7 @@ window.FIREBASE_CONFIG = {
       <button class="zeroBtn" style="visibility:hidden" tabindex="-1">—</button>
     </div>
   </div>
-  <div id="hint">Σύρε πάνω/κάτω μέσα στην μπάρα · η τιμή μένει όταν αφήσεις το δάχτυλο</div>
+  <div id="hint">Σύρε πάνω/κάτω το πεντάλ ή την μπάρα · η τιμή μένει όταν αφήσεις το δάχτυλο</div>
   <div class="gearWrapLabel" id="tGearLabel">ΤΑΧΥΤΗΤΑ</div>
   <div class="gearRow" id="tGearRow">
     <button class="gearBtn" data-gear="Ν" onpointerdown="setGear('Ν')">Ν</button>
@@ -598,7 +625,7 @@ window.FIREBASE_CONFIG = {
     </div>
   </div>
   <div class="barsArea">
-    <div class="pedalCol" id="sClutchCol">
+    <div class="pedalCol clutchCol" id="sClutchCol">
       <div class="pedalLabel clutch">ΣΥΜΠΛΕΚΤΗΣ</div>
       <div class="pedalValue" id="sClutchVal">100%</div>
       <div class="clutchTrackWrap">
@@ -608,6 +635,7 @@ window.FIREBASE_CONFIG = {
           <div class="clutchMarkersLayer" id="sClutchMarkers"></div>
         </div>
         <div class="clutchArrow" id="sClutchArrow" style="bottom:100%"></div>
+        <div class="clutchPedalView" id="sClutchPedal"><svg></svg><div class="clutchPedalZone"></div></div>
       </div>
     </div>
     <div class="pedalCol" id="sBrakeCol">
@@ -740,6 +768,7 @@ function updateClutchPosBadgePositions(prefix) {
   if (badge4) badge4.style.bottom = 'calc(100% - 10px)';     // ίδιο κενό από την κορυφή
   if (badge2) badge2.style.bottom = clutchBadgePercent(CLUTCH_POS2) + '%';
   if (badge3) badge3.style.bottom = clutchBadgePercent(CLUTCH_POS3) + '%';
+  if (clutchPedalReady) drawClutchPedal(prefix);
 }
 function updateClutchZoneMarkers(prefix, low, high) {
   const bounds = { Pressed: [0, low], Bite: [low, high], Released: [high, 100] };
@@ -760,6 +789,7 @@ function updateClutchZoneMarkers(prefix, low, high) {
   if (label) label.style.bottom = ((low + high) / 2) + '%';         // κεντραρισμένο στη ζώνη ημισύμπλεξης
   if (pressedLabel) pressedLabel.style.bottom = (low / 2) + '%';             // κεντραρισμένο στο 0%-low
   if (releasedLabel) releasedLabel.style.bottom = ((high + 100) / 2) + '%';  // κεντραρισμένο στο high-100%
+  if (clutchPedalReady) drawClutchPedal(prefix);
 }
 addClutchZoneMarkers('t');
 addClutchZoneMarkers('s');
@@ -786,6 +816,7 @@ function applyClutchColors(prefix, colors) {
     if (pale) pale.style.background = hexToRgba(colors[key], 0.28);   // αχνή, βασική εμφάνιση
     if (viv) viv.style.background = colors[key];                     // ζωηρή, αποκαλύπτεται με clip-path
   });
+  if (clutchPedalReady) drawClutchPedal(prefix);
 }
 function updateClutchHexInputs(colors) {
   ['pressed', 'bite', 'released'].forEach(key => {
@@ -903,6 +934,8 @@ function applyPedalVisibility(vis, prefix) {
     const hint = document.getElementById('hint');
     if (hint) hint.style.display = (vis.clutch || vis.gas || vis.brake) ? '' : 'none';
   }
+  const bars = document.querySelector('#' + screenId + ' .barsArea');
+  bars.classList.toggle('cols4', Object.keys(PEDAL_COL_ID).filter(p => vis[p]).length >= 4);
 }
 function updatePedalToggleButtons() {
   document.querySelectorAll('#tPedalSettingsPanel .gearBtn').forEach(btn => {
@@ -1958,6 +1991,7 @@ function startStudent() {
         try {
           const v = JSON.parse(ev.data);
           teacherAlertsOn = v.alertsOn !== false;
+          if (v.clutchView && v.clutchView !== clutchView) { clutchView = v.clutchView; applyClutchView(); }
           applyPedalVisibility(v.visible || { gas: true, brake: true, clutch: true, handbrake: true, rpm: true, throttle: true, throttleAbs: true, gear: true }, 's');
           if (typeof v.clutchZoneLow === 'number' && typeof v.clutchZoneHigh === 'number' &&
               (v.clutchZoneLow !== CLUTCH_ZONE_LOW || v.clutchZoneHigh !== CLUTCH_ZONE_HIGH)) {
@@ -2025,7 +2059,7 @@ let lastSend = 0, sendTimer = null;
 function sendNow() {
   if (channel && channel.readyState === 'open') {
     lastSend = Date.now();
-    channel.send(JSON.stringify({ gas: state.gas, brake: state.brake, clutch: state.clutch, gear: state.gear, handbrake: state.handbrake, rpm: state.rpm, throttle: state.throttle, throttleAbs: state.throttleAbs, alertsOn: state.alertsOn, visible: state.visible, clutchZoneLow: CLUTCH_ZONE_LOW, clutchZoneHigh: CLUTCH_ZONE_HIGH, clutchColors: CLUTCH_COLORS, clutchPosIndex: clutchPosIndex, clutchPos2: CLUTCH_POS2, clutchPos3: CLUTCH_POS3, throttleMaxScale: THROTTLE_MAX_SCALE, throttleAbsMaxScale: THROTTLE_ABS_MAX_SCALE, throttleZones: ZONES.Throttle, throttleAbsZones: ZONES.ThrottleAbs }));
+    channel.send(JSON.stringify({ gas: state.gas, brake: state.brake, clutch: state.clutch, gear: state.gear, handbrake: state.handbrake, rpm: state.rpm, throttle: state.throttle, throttleAbs: state.throttleAbs, alertsOn: state.alertsOn, visible: state.visible, clutchZoneLow: CLUTCH_ZONE_LOW, clutchZoneHigh: CLUTCH_ZONE_HIGH, clutchColors: CLUTCH_COLORS, clutchPosIndex: clutchPosIndex, clutchPos2: CLUTCH_POS2, clutchPos3: CLUTCH_POS3, throttleMaxScale: THROTTLE_MAX_SCALE, throttleAbsMaxScale: THROTTLE_ABS_MAX_SCALE, throttleZones: ZONES.Throttle, throttleAbsZones: ZONES.ThrottleAbs, clutchView: clutchView }));
   }
 }
 function send() {
@@ -2106,6 +2140,7 @@ function updateClutchPosUI(prefix, index, pulse) {
       badge.classList.add('pulse');
     }
   }
+  if (clutchPedalReady) { drawClutchPedal(prefix); if (pulse) pulseClutchPedalBadge(prefix, index); }
 }
 function updateClutchPosButtons(index) {
   document.querySelectorAll('#tClutchPosBtnRow .clutchPosBtn').forEach((btn, i) => {
@@ -2154,6 +2189,7 @@ function renderTeacher() {
   document.querySelectorAll('#tGearRow .gearBtn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.gear === state.gear);
   });
+  setClutchPedalValue('t', state.clutch);
 }
 function renderStudent(gas, brake, clutch, gear) {
   document.getElementById('sGasFill').style.height = gas + '%';
@@ -2169,6 +2205,7 @@ function renderStudent(gas, brake, clutch, gear) {
     if (studentPrevGear !== null && gear !== studentPrevGear) announceGearChange(gear);
     studentPrevGear = gear;
   }
+  setClutchPedalValue('s', clutch);
 }
 
 // ---------- Χειρισμός αφής (δάσκαλος) ----------
@@ -2190,6 +2227,122 @@ function attachDrag(trackId, which) {
 attachDrag('tGasTrack', 'gas');
 attachDrag('tBrakeTrack', 'brake');
 attachDrag('tClutchTrack', 'clutch');
+
+// ---------- Συμπλέκτης ως πεντάλ σε προφίλ ----------
+// Το πεντάλ κρέμεται από άξονα πάνω αριστερά. 100% = αφημένο (προς τον οδηγό), 0% = πατημένο τέρμα.
+// Γωνίες σε μοίρες από την κατακόρυφο.
+const CP_PRESSED = 16, CP_RELEASED = 64;
+const cpVal = { t: 100, s: 100 };
+const cpGeo = { t: null, s: null };
+var clutchPedalReady = false;   // var: οι συναρτήσεις ζωνών το ελέγχουν και πριν φτάσει εδώ η εκτέλεση
+var clutchView = localStorage.getItem('pedalGuideClutchView') === 'bar' ? 'bar' : 'pedal';
+
+function cpAngle(v) { return CP_PRESSED + (CP_RELEASED - CP_PRESSED) * v / 100; }
+function cpPoint(g, r, deg) {
+  const a = deg * Math.PI / 180;
+  return [g.px + r * Math.sin(a), g.py + r * Math.cos(a)];
+}
+function cpArc(g, r, v0, v1) {
+  const [x0, y0] = cpPoint(g, r, cpAngle(v0)), [x1, y1] = cpPoint(g, r, cpAngle(v1));
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 0 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+function drawClutchPedal(prefix) {
+  const host = document.getElementById(prefix + 'ClutchPedal'), svg = host.firstElementChild;
+  const W = host.clientWidth, H = host.clientHeight;
+  if (W < 40 || H < 80) return;
+  const top = 26, px = 24, m = W > 260 ? 40 : 32;
+  const sinR = Math.sin(CP_RELEASED * Math.PI / 180), cosP = Math.cos(CP_PRESSED * Math.PI / 180);
+  const R = Math.round(Math.min((W - px - m) / sinR, (H - top - 22 - m) / cosP));   // ακτίνα τόξου ζωνών
+  const py = Math.round(top + 18 + Math.max(0, (H - top - 18 - m - R * cosP) / 2));
+  const g = cpGeo[prefix] = { px, py, R };
+  const k = R / 200, L = R - 15, bw = Math.max(10, 14 * k), f = n => (n * k).toFixed(1);
+  const lo = CLUTCH_ZONE_LOW, hi = CLUTCH_ZONE_HIGH;
+  const zones = [[0, lo, CLUTCH_COLORS.pressed], [lo, hi, CLUTCH_COLORS.bite], [hi, 100, CLUTCH_COLORS.released]];
+  let h = `<path d="M7 ${py - 26}V${(py + R * cosP + 12).toFixed(1)}" stroke="#3a4450" stroke-width="5" stroke-linecap="round"/>
+    <path d="M7 ${py}H${px}" stroke="#3a4450" stroke-width="9"/>`;
+  zones.forEach(([a, b, c]) => { if (b > a) h += `<path d="${cpArc(g, R, a, b)}" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="${bw}"/>`; });
+  zones.forEach(([a, b, c], i) => { h += `<path class="cpVivid" data-a="${a}" data-b="${b}" fill="none" stroke="${c}" stroke-width="${bw}"/>`; });
+  // βραχίονας + πέλμα, σχεδιασμένα κρεμαστά (γωνία 0) και περιστρεφόμενα γύρω από τον άξονα
+  const pt = L - 62 * k, pb = L - 2 * k;
+  h += `<g class="cpArm">
+    <path d="M0 0C${f(2)} ${f(50)} ${f(-22)} ${f(85)} ${f(-14)} ${f(120)}S${f(-2)} ${(L - 40 * k).toFixed(1)} ${f(2)} ${(L - 32 * k).toFixed(1)}"
+      fill="none" stroke="#5d6875" stroke-width="${f(17)}" stroke-linecap="round"/>
+    <path d="M0 0C${f(2)} ${f(50)} ${f(-22)} ${f(85)} ${f(-14)} ${f(120)}S${f(-2)} ${(L - 40 * k).toFixed(1)} ${f(2)} ${(L - 32 * k).toFixed(1)}"
+      fill="none" stroke="#aeb9c4" stroke-width="${f(9)}" stroke-linecap="round"/>
+    <rect x="${f(-1)}" y="${pt.toFixed(1)}" width="${f(8)}" height="${(pb - pt).toFixed(1)}" rx="${f(3)}" fill="#8e99a5"/>
+    <rect x="${f(6)}" y="${(pt - 2 * k).toFixed(1)}" width="${f(11)}" height="${(pb - pt + 4 * k).toFixed(1)}" rx="${f(4)}" fill="#e8edf2"/>`;
+  for (let i = 0; i < 6; i++) h += `<rect x="${f(16)}" y="${(pt + (4 + i * 9.6) * k).toFixed(1)}" width="${f(4)}" height="${f(5)}" rx="${f(1.5)}" fill="#e8edf2"/>`;
+  h += `<path d="M0 ${(R - bw / 2 - 3).toFixed(1)}V${(R + bw / 2 + 4).toFixed(1)}" stroke="#22d3ee" stroke-width="4" stroke-linecap="round"/></g>
+    <circle cx="${px}" cy="${py}" r="${Math.min(15, 13 * k).toFixed(1)}" fill="#3a4450" stroke="#8e99a5" stroke-width="2"/><circle cx="${px}" cy="${py}" r="${Math.min(5, 4 * k).toFixed(1)}" fill="#cfd8e0"/>`;
+  [0, CLUTCH_POS2, CLUTCH_POS3, 100].forEach((v, i) => {
+    const [x, y] = cpPoint(g, R + bw / 2 + 14, cpAngle(v));   // έξω από το τόξο, ώστε να μην κρύβουν ούτε το πέλμα ούτε το χρώμα
+    h += `<g class="cpBadge${i === clutchPosIndex ? ' active' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><g class="cpPulse"><circle r="9"/><text y="3.6">${i + 1}</text></g></g>`;
+  });
+  svg.innerHTML = h;
+  moveClutchPedal(prefix);
+}
+function moveClutchPedal(prefix) {
+  const g = cpGeo[prefix];
+  if (!g) return;
+  const host = document.getElementById(prefix + 'ClutchPedal'), v = cpVal[prefix];
+  host.querySelector('.cpArm').setAttribute('transform', `translate(${g.px} ${g.py}) rotate(${-cpAngle(v)})`);
+  host.querySelectorAll('.cpVivid').forEach(p => {
+    const a = +p.dataset.a, b = Math.min(v, +p.dataset.b);
+    p.setAttribute('d', b > a ? cpArc(g, g.R, a, b) : '');
+  });
+  const z = v < CLUTCH_ZONE_LOW ? ['ΑΠΟΣΥΜΠΛΕΞΗ', 'pressed'] : v < CLUTCH_ZONE_HIGH ? ['ΗΜΙΣΥΜΠΛΕΞΗ', 'bite'] : ['ΣΥΜΠΛΕΞΗ', 'released'];
+  const zl = host.lastElementChild;
+  zl.textContent = z[0];
+  zl.style.color = `color-mix(in srgb, ${CLUTCH_COLORS[z[1]]} 75%, white)`;
+}
+function setClutchPedalValue(prefix, v) {
+  cpVal[prefix] = v;
+  if (clutchPedalReady && clutchView === 'pedal') moveClutchPedal(prefix);
+}
+function pulseClutchPedalBadge(prefix, index) {
+  const b = document.querySelectorAll('#' + prefix + 'ClutchPedal .cpBadge')[index];
+  if (b) b.classList.add('pulse');   // το σχέδιο μόλις ξαναφτιάχτηκε, άρα το εφέ ξεκινά από την αρχή
+}
+function applyClutchView() {
+  document.querySelectorAll('.barsArea').forEach(el => el.classList.toggle('pedalMode', clutchView === 'pedal'));
+  document.querySelectorAll('.clutchViewBtn').forEach(b => b.classList.toggle('active', b.dataset.view === clutchView));
+  drawClutchPedal('t'); drawClutchPedal('s');
+}
+window.setClutchView = function(view) {
+  clutchView = view;
+  localStorage.setItem('pedalGuideClutchView', view);
+  applyClutchView();
+  sendNow();
+};
+// Σύρσιμο: μετράει η κίνηση του δαχτύλου κατά μήκος της διαδρομής, οπότε το πεντάλ δεν «πηδάει» όπου κι αν το πιάσεις
+(function attachPedalDrag() {
+  const host = document.getElementById('tClutchPedal');
+  let id = null, lx = 0, ly = 0, val = 0;
+  host.addEventListener('pointerdown', e => {
+    if (id !== null) return;
+    id = e.pointerId; host.setPointerCapture(id);
+    cancelZeroAnim('clutch');
+    lx = e.clientX; ly = e.clientY; val = state.clutch;
+  });
+  host.addEventListener('pointermove', e => {
+    const g = cpGeo.t;
+    if (e.pointerId !== id || !g) return;
+    const a = cpAngle(val) * Math.PI / 180;
+    const along = (e.clientX - lx) * Math.cos(a) - (e.clientY - ly) * Math.sin(a);   // θετικό = προς «αφημένο»
+    lx = e.clientX; ly = e.clientY;
+    val = Math.max(0, Math.min(100, val + 100 * along / (g.R * (CP_RELEASED - CP_PRESSED) * Math.PI / 180)));
+    setPedal('clutch', val);
+  });
+  const end = e => { if (e.pointerId === id) id = null; };
+  host.addEventListener('pointerup', end);
+  host.addEventListener('pointercancel', end);
+})();
+clutchPedalReady = true;
+applyClutchView();
+// Μέχρι να έρθουν οι ρυθμίσεις του δασκάλου, ο μαθητής βλέπει μόνο τα βασικά
+applyPedalVisibility({ gas: true, brake: true, clutch: true, handbrake: true, gear: true }, 's');
+new ResizeObserver(() => { drawClutchPedal('t'); drawClutchPedal('s'); }).observe(document.getElementById('tClutchPedal'));
+new ResizeObserver(() => drawClutchPedal('s')).observe(document.getElementById('sClutchPedal'));
 
 // ---------- Wake Lock ----------
 let wakeLock = null;
