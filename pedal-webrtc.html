@@ -147,6 +147,21 @@
     100% { transform:translateY(50%) scale(1); }
   }
   #studentScreen .pedalValue { font-size:38px; }
+  .ccRow { display:flex; gap:8px; padding:0 10px 8px; flex:0 0 auto; }
+  .ccBtn { flex:1 1 0; min-width:0; height:44px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:1px; border-radius:10px; border:1px solid var(--line); background:var(--panel); color:var(--muted);
+    font-size:12px; font-weight:700; white-space:nowrap; }
+  .ccBtn.active { background:#144a52; border-color:#22d3ee; color:#a9f0ff; }
+  .ccSet { margin:6px 10px; padding:8px; border-radius:10px; border:1px solid var(--line); }
+  .ccSet.active { border-color:#22d3ee; }
+  .ccSetTitle { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; color:var(--muted); padding-bottom:8px; }
+  .ccSet.active .ccSetTitle { color:#a9f0ff; }
+  .ccSetRow { display:flex; gap:12px; }
+  .ccField { flex:1 1 0; min-width:0; display:flex; align-items:center; gap:4px; font-size:14px; color:var(--text); }
+  .ccField b { width:12px; }
+  .ccField .czValInput { flex:1 1 0; width:auto; min-width:30px; }
+  .clutchPedalCase { position:absolute; left:0; right:0; top:21px; text-align:center; font-size:13px; font-weight:700;
+    color:#a9f0ff; pointer-events:none; }
   #hint { text-align:center; color:var(--muted); font-size:12px; padding:6px 14px 10px; flex:0 0 auto; }
 
   /* ---------- Ταχύτητες ---------- */
@@ -325,18 +340,45 @@ window.FIREBASE_CONFIG = {
       <span class="czVal" id="clutchHighVal">70%</span>
       <button class="stepBtn" onpointerdown="adjustClutchZone('high',5)">+</button>
     </div>
-    <div class="gearWrapLabel">ΘΕΣΕΙΣ 2 &amp; 3 (% ΔΙΑΔΡΟΜΗΣ)</div>
-    <div class="clutchZoneRow">
-      <span class="czLabel">Θέση 2</span>
-      <button class="stepBtn" onpointerdown="adjustClutchPosition23(2,-5)">−</button>
-      <span class="czVal" id="clutchPos2Val">30%</span>
-      <button class="stepBtn" onpointerdown="adjustClutchPosition23(2,5)">+</button>
+    <div class="gearWrapLabel">ΘΕΣΕΙΣ 2 &amp; 3 ΑΝΑ ΠΕΡΙΠΤΩΣΗ (% ΔΙΑΔΡΟΜΗΣ)</div>
+    <div class="ccSet" data-case="0">
+      <div class="ccSetTitle"><svg viewBox="0 0 28 18" width="28" height="18"><path d="M2 13H26" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Επίπεδος δρόμος</span></div>
+      <div class="ccSetRow">
+        <div class="ccField"><b>2</b>
+          <button class="stepBtn" onpointerdown="adjustClutchCase(0,2,-1)">−</button>
+          <input type="text" inputmode="numeric" class="czValInput" id="cc0p2" maxlength="3" onfocus="this.select()" onchange="setClutchCaseValue(0,2,this)" onkeydown="if(event.key==='Enter')this.blur()">
+          <button class="stepBtn" onpointerdown="adjustClutchCase(0,2,1)">+</button></div>
+        <div class="ccField"><b>3</b>
+          <button class="stepBtn" onpointerdown="adjustClutchCase(0,3,-1)">−</button>
+          <input type="text" inputmode="numeric" class="czValInput" id="cc0p3" maxlength="3" onfocus="this.select()" onchange="setClutchCaseValue(0,3,this)" onkeydown="if(event.key==='Enter')this.blur()">
+          <button class="stepBtn" onpointerdown="adjustClutchCase(0,3,1)">+</button></div>
+      </div>
     </div>
-    <div class="clutchZoneRow">
-      <span class="czLabel">Θέση 3</span>
-      <button class="stepBtn" onpointerdown="adjustClutchPosition23(3,-5)">−</button>
-      <span class="czVal" id="clutchPos3Val">70%</span>
-      <button class="stepBtn" onpointerdown="adjustClutchPosition23(3,5)">+</button>
+    <div class="ccSet" data-case="1">
+      <div class="ccSetTitle"><svg viewBox="0 0 28 18" width="28" height="18"><path d="M2 15L26 9V15Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Μικρή ανηφόρα</span></div>
+      <div class="ccSetRow">
+        <div class="ccField"><b>2</b>
+          <button class="stepBtn" onpointerdown="adjustClutchCase(1,2,-1)">−</button>
+          <input type="text" inputmode="numeric" class="czValInput" id="cc1p2" maxlength="3" onfocus="this.select()" onchange="setClutchCaseValue(1,2,this)" onkeydown="if(event.key==='Enter')this.blur()">
+          <button class="stepBtn" onpointerdown="adjustClutchCase(1,2,1)">+</button></div>
+        <div class="ccField"><b>3</b>
+          <button class="stepBtn" onpointerdown="adjustClutchCase(1,3,-1)">−</button>
+          <input type="text" inputmode="numeric" class="czValInput" id="cc1p3" maxlength="3" onfocus="this.select()" onchange="setClutchCaseValue(1,3,this)" onkeydown="if(event.key==='Enter')this.blur()">
+          <button class="stepBtn" onpointerdown="adjustClutchCase(1,3,1)">+</button></div>
+      </div>
+    </div>
+    <div class="ccSet" data-case="2">
+      <div class="ccSetTitle"><svg viewBox="0 0 28 18" width="28" height="18"><path d="M2 16L26 3V16Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Μεγάλη ανηφόρα</span></div>
+      <div class="ccSetRow">
+        <div class="ccField"><b>2</b>
+          <button class="stepBtn" onpointerdown="adjustClutchCase(2,2,-1)">−</button>
+          <input type="text" inputmode="numeric" class="czValInput" id="cc2p2" maxlength="3" onfocus="this.select()" onchange="setClutchCaseValue(2,2,this)" onkeydown="if(event.key==='Enter')this.blur()">
+          <button class="stepBtn" onpointerdown="adjustClutchCase(2,2,1)">+</button></div>
+        <div class="ccField"><b>3</b>
+          <button class="stepBtn" onpointerdown="adjustClutchCase(2,3,-1)">−</button>
+          <input type="text" inputmode="numeric" class="czValInput" id="cc2p3" maxlength="3" onfocus="this.select()" onchange="setClutchCaseValue(2,3,this)" onkeydown="if(event.key==='Enter')this.blur()">
+          <button class="stepBtn" onpointerdown="adjustClutchCase(2,3,1)">+</button></div>
+      </div>
     </div>
     <div class="gearWrapLabel">ΧΡΩΜΑΤΑ ΖΩΝΩΝ</div>
     <div class="clutchColorRow">
@@ -579,6 +621,11 @@ window.FIREBASE_CONFIG = {
       <button class="zeroBtn" style="visibility:hidden" tabindex="-1">—</button>
     </div>
   </div>
+  <div class="ccRow" id="tClutchCaseRow">
+    <button class="ccBtn" onpointerdown="selectClutchCase(0)"><svg viewBox="0 0 28 18" width="28" height="18"><path d="M2 13H26" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Επίπεδο</span></button>
+    <button class="ccBtn" onpointerdown="selectClutchCase(1)"><svg viewBox="0 0 28 18" width="28" height="18"><path d="M2 15L26 9V15Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Μικρή ανηφ.</span></button>
+    <button class="ccBtn" onpointerdown="selectClutchCase(2)"><svg viewBox="0 0 28 18" width="28" height="18"><path d="M2 16L26 3V16Z" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Μεγάλη ανηφ.</span></button>
+  </div>
   <div id="hint">Σύρε πάνω/κάτω το πεντάλ ή την μπάρα · η τιμή μένει όταν αφήσεις το δάχτυλο</div>
   <div class="gearWrapLabel" id="tGearLabel">ΤΑΧΥΤΗΤΑ</div>
   <div class="gearRow" id="tGearRow">
@@ -635,7 +682,7 @@ window.FIREBASE_CONFIG = {
           <div class="clutchMarkersLayer" id="sClutchMarkers"></div>
         </div>
         <div class="clutchArrow" id="sClutchArrow" style="bottom:100%"></div>
-        <div class="clutchPedalView" id="sClutchPedal"><svg></svg><div class="clutchPedalZone"></div></div>
+        <div class="clutchPedalView" id="sClutchPedal"><svg></svg><div class="clutchPedalCase" id="sClutchCase"></div><div class="clutchPedalZone"></div></div>
       </div>
     </div>
     <div class="pedalCol" id="sBrakeCol">
@@ -695,19 +742,25 @@ function loadClutchZone() {
 }
 let { low: CLUTCH_ZONE_LOW, high: CLUTCH_ZONE_HIGH } = loadClutchZone();
 
-// Θέσεις 2 και 3 του συστήματος αρίθμησης — ανεξάρτητες από τα όρια της ζώνης ημισύμπλεξης
-function loadClutchPositions23() {
+// Θέσεις 2 και 3 — ξεχωριστές για κάθε κλίση δρόμου, ανεξάρτητες από τα όρια της ζώνης ημισύμπλεξης
+const CLUTCH_CASE_NAMES = ['Επίπεδος δρόμος', 'Μικρή ανηφόρα', 'Μεγάλη ανηφόρα'];
+function loadClutchCases() {
+  const ok = c => c && Number.isFinite(c.pos2) && Number.isFinite(c.pos3) && c.pos2 >= 0 && c.pos2 < c.pos3 && c.pos3 <= 100;
+  let base = { pos2: 30, pos3: 70 };
   try {
-    const saved = JSON.parse(localStorage.getItem('pedalGuideClutchPositions23'));
-    if (saved && typeof saved.pos2 === 'number' && typeof saved.pos3 === 'number') {
-      const pos2 = Math.min(95, Math.max(0, Math.round(saved.pos2)));
-      const pos3 = Math.min(100, Math.max(pos2 + 5, Math.round(saved.pos3)));
-      return { pos2, pos3 };
-    }
+    const old = JSON.parse(localStorage.getItem('pedalGuideClutchPositions23'));   // οι θέσεις που είχαν οριστεί πριν μπουν οι περιπτώσεις
+    if (ok(old)) base = { pos2: old.pos2, pos3: old.pos3 };
   } catch (e) {}
-  return { pos2: 30, pos3: 70 };
+  try {
+    const s = JSON.parse(localStorage.getItem('pedalGuideClutchCases'));
+    if (s && Array.isArray(s.cases) && s.cases.length === 3 && s.cases.every(ok))
+      return { active: [0, 1, 2].includes(s.active) ? s.active : 0, cases: s.cases };
+  } catch (e) {}
+  return { active: 0, cases: [{ ...base }, { ...base }, { ...base }] };
 }
-let { pos2: CLUTCH_POS2, pos3: CLUTCH_POS3 } = loadClutchPositions23();
+const CLUTCH_CASES = loadClutchCases();
+let clutchCase = CLUTCH_CASES.active;
+let { pos2: CLUTCH_POS2, pos3: CLUTCH_POS3 } = CLUTCH_CASES.cases[clutchCase];
 
 function addClutchZoneMarkers(prefix) {
   const ticks = document.getElementById(prefix + 'ClutchTicks');
@@ -869,20 +922,41 @@ window.adjustClutchZone = function(which, delta) {
 document.getElementById('clutchLowVal').textContent = CLUTCH_ZONE_LOW + '%';
 document.getElementById('clutchHighVal').textContent = CLUTCH_ZONE_HIGH + '%';
 
-// Θέσεις 2/3 — εντελώς ανεξάρτητες από τη ζώνη ημισύμπλεξης παραπάνω
-window.adjustClutchPosition23 = function(which, delta) {
-  let pos2 = CLUTCH_POS2, pos3 = CLUTCH_POS3;
-  if (which === 2) pos2 = Math.min(pos3 - 5, Math.max(0, pos2 + delta));
-  else pos3 = Math.max(pos2 + 5, Math.min(100, pos3 + delta));
-  CLUTCH_POS2 = pos2; CLUTCH_POS3 = pos3;
-  localStorage.setItem('pedalGuideClutchPositions23', JSON.stringify({ pos2, pos3 }));
-  document.getElementById('clutchPos2Val').textContent = pos2 + '%';
-  document.getElementById('clutchPos3Val').textContent = pos3 + '%';
+// ---------- Περιπτώσεις κλίσης δρόμου ----------
+function refreshClutchCaseUI() {
+  CLUTCH_CASES.cases.forEach((c, i) => [2, 3].forEach(k => {
+    const el = document.getElementById('cc' + i + 'p' + k);
+    if (document.activeElement !== el) el.value = c['pos' + k];
+  }));
+  document.querySelectorAll('.ccBtn').forEach((b, i) => b.classList.toggle('active', i === clutchCase));
+  document.querySelectorAll('.ccSet').forEach((b, i) => b.classList.toggle('active', i === clutchCase));
+}
+function applyClutchCase() {
+  CLUTCH_CASES.active = clutchCase;
+  localStorage.setItem('pedalGuideClutchCases', JSON.stringify(CLUTCH_CASES));
+  // Αν το πεντάλ κάθεται (ή πηγαίνει) στη θέση 2 ή 3, ακολουθεί στη νέα τιμή της
+  const onPos = (clutchPosIndex === 1 || clutchPosIndex === 2) &&
+    (zeroAnim.clutch !== null || state.clutch === clutchPositions()[clutchPosIndex]);
+  ({ pos2: CLUTCH_POS2, pos3: CLUTCH_POS3 } = CLUTCH_CASES.cases[clutchCase]);
   updateClutchPosBadgePositions('t');
-  sendNow();         // άμεση ενημέρωση μαθητή
+  refreshClutchCaseUI();
+  if (onPos) zeroPedal('clutch', clutchPositions()[clutchPosIndex], CLUTCH_DURATIONS[clutchPosIndex + 1] || 420);
+  sendNow();   // άμεση ενημέρωση μαθητή
+}
+window.selectClutchCase = function(i) { clutchCase = i; applyClutchCase(); };
+function putClutchCaseValue(i, k, v) {
+  const c = CLUTCH_CASES.cases[i];
+  if (k === 2) c.pos2 = Math.max(0, Math.min(c.pos3 - 1, v));   // η θέση 2 μένει πάντα κάτω από την 3
+  else c.pos3 = Math.max(c.pos2 + 1, Math.min(100, v));
+  applyClutchCase();
+}
+window.adjustClutchCase = function(i, k, delta) { putClutchCaseValue(i, k, CLUTCH_CASES.cases[i]['pos' + k] + delta); };
+window.setClutchCaseValue = function(i, k, input) {
+  const v = parseInt(String(input.value).replace(/\D/g, ''), 10);
+  input.blur();
+  if (isNaN(v)) refreshClutchCaseUI(); else putClutchCaseValue(i, k, v);
 };
-document.getElementById('clutchPos2Val').textContent = CLUTCH_POS2 + '%';
-document.getElementById('clutchPos3Val').textContent = CLUTCH_POS3 + '%';
+refreshClutchCaseUI();
 
 // ---------- Firebase (μόνο για χειραψία) ----------
 let db = null;
@@ -932,7 +1006,9 @@ function applyPedalVisibility(vis, prefix) {
   gearIds.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = vis.gear === false ? 'none' : ''; });
   if (prefix === 't') {   // η υπόδειξη συρσίματος εμφανίζεται όταν είναι ορατή τουλάχιστον μία μπάρα που σύρεται
     const hint = document.getElementById('hint');
-    if (hint) hint.style.display = (vis.clutch || vis.gas || vis.brake) ? '' : 'none';
+    // Με ορατό συμπλέκτη, στη θέση της υπόδειξης μπαίνει η επιλογή κλίσης δρόμου — έτσι οι μπάρες δεν χάνουν ύψος
+    if (hint) hint.style.display = (!vis.clutch && (vis.gas || vis.brake)) ? '' : 'none';
+    document.getElementById('tClutchCaseRow').style.display = vis.clutch ? '' : 'none';
   }
   const bars = document.querySelector('#' + screenId + ' .barsArea');
   bars.classList.toggle('cols4', Object.keys(PEDAL_COL_ID).filter(p => vis[p]).length >= 4);
@@ -2011,6 +2087,7 @@ function startStudent() {
             clutchPosIndex = v.clutchPosIndex;
             updateClutchPosUI('s', clutchPosIndex, true);
           }
+          if (CLUTCH_CASE_NAMES[v.clutchCase]) document.getElementById('sClutchCase').textContent = CLUTCH_CASE_NAMES[v.clutchCase];
           if (typeof v.clutchPos2 === 'number' && typeof v.clutchPos3 === 'number' &&
               (v.clutchPos2 !== CLUTCH_POS2 || v.clutchPos3 !== CLUTCH_POS3)) {
             CLUTCH_POS2 = v.clutchPos2; CLUTCH_POS3 = v.clutchPos3;
@@ -2059,7 +2136,7 @@ let lastSend = 0, sendTimer = null;
 function sendNow() {
   if (channel && channel.readyState === 'open') {
     lastSend = Date.now();
-    channel.send(JSON.stringify({ gas: state.gas, brake: state.brake, clutch: state.clutch, gear: state.gear, handbrake: state.handbrake, rpm: state.rpm, throttle: state.throttle, throttleAbs: state.throttleAbs, alertsOn: state.alertsOn, visible: state.visible, clutchZoneLow: CLUTCH_ZONE_LOW, clutchZoneHigh: CLUTCH_ZONE_HIGH, clutchColors: CLUTCH_COLORS, clutchPosIndex: clutchPosIndex, clutchPos2: CLUTCH_POS2, clutchPos3: CLUTCH_POS3, throttleMaxScale: THROTTLE_MAX_SCALE, throttleAbsMaxScale: THROTTLE_ABS_MAX_SCALE, throttleZones: ZONES.Throttle, throttleAbsZones: ZONES.ThrottleAbs, clutchView: clutchView }));
+    channel.send(JSON.stringify({ gas: state.gas, brake: state.brake, clutch: state.clutch, gear: state.gear, handbrake: state.handbrake, rpm: state.rpm, throttle: state.throttle, throttleAbs: state.throttleAbs, alertsOn: state.alertsOn, visible: state.visible, clutchZoneLow: CLUTCH_ZONE_LOW, clutchZoneHigh: CLUTCH_ZONE_HIGH, clutchColors: CLUTCH_COLORS, clutchPosIndex: clutchPosIndex, clutchPos2: CLUTCH_POS2, clutchPos3: CLUTCH_POS3, throttleMaxScale: THROTTLE_MAX_SCALE, throttleAbsMaxScale: THROTTLE_ABS_MAX_SCALE, throttleZones: ZONES.Throttle, throttleAbsZones: ZONES.ThrottleAbs, clutchView: clutchView, clutchCase: clutchCase }));
   }
 }
 function send() {
@@ -2250,7 +2327,7 @@ function drawClutchPedal(prefix) {
   const host = document.getElementById(prefix + 'ClutchPedal'), svg = host.firstElementChild;
   const W = host.clientWidth, H = host.clientHeight;
   if (W < 40 || H < 80) return;
-  const top = 26, px = 24, m = W > 260 ? 40 : 32;
+  const top = prefix === 's' ? 42 : 26, px = 24, m = W > 260 ? 40 : 32;
   const sinR = Math.sin(CP_RELEASED * Math.PI / 180), cosP = Math.cos(CP_PRESSED * Math.PI / 180);
   const R = Math.round(Math.min((W - px - m) / sinR, (H - top - 22 - m) / cosP));   // ακτίνα τόξου ζωνών
   const py = Math.round(top + 18 + Math.max(0, (H - top - 18 - m - R * cosP) / 2));
@@ -2260,8 +2337,12 @@ function drawClutchPedal(prefix) {
   const zones = [[0, lo, CLUTCH_COLORS.pressed], [lo, hi, CLUTCH_COLORS.bite], [hi, 100, CLUTCH_COLORS.released]];
   let h = `<path d="M7 ${py - 26}V${(py + R * cosP + 12).toFixed(1)}" stroke="#3a4450" stroke-width="5" stroke-linecap="round"/>
     <path d="M7 ${py}H${px}" stroke="#3a4450" stroke-width="9"/>`;
-  zones.forEach(([a, b, c]) => { if (b > a) h += `<path d="${cpArc(g, R, a, b)}" fill="none" stroke="${c}" stroke-opacity=".28" stroke-width="${bw}"/>`; });
+  zones.forEach(([a, b, c]) => { if (b > a) h += `<path d="${cpArc(g, R, a, b)}" fill="none" stroke="${c}" stroke-opacity=".52" stroke-width="${bw}"/>`; });
   zones.forEach(([a, b, c], i) => { h += `<path class="cpVivid" data-a="${a}" data-b="${b}" fill="none" stroke="${c}" stroke-width="${bw}"/>`; });
+  [lo, hi].forEach(v => {   // σταθερές γραμμές στα όρια της ημισύμπλεξης, ορατές σε κάθε θέση του πεντάλ
+    const [x0, y0] = cpPoint(g, R - bw / 2, cpAngle(v)), [x1, y1] = cpPoint(g, R + bw / 2, cpAngle(v));
+    h += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="#fff" stroke-width="2"/>`;
+  });
   // βραχίονας + πέλμα, σχεδιασμένα κρεμαστά (γωνία 0) και περιστρεφόμενα γύρω από τον άξονα
   const pt = L - 62 * k, pb = L - 2 * k;
   h += `<g class="cpArm">
